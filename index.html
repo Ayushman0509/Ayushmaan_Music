@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AYUSHMAN MUSIC</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080808;color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;padding:25px 16px;
+}
+.app{max-width:430px;margin:auto}
+h1{text-align:center;letter-spacing:6px;font-size:25px}
+.sub{text-align:center;color:#888;font-size:12px;letter-spacing:3px}
+.player{
+ background:#151515;border:1px solid #292929;
+ border-radius:22px;padding:22px;margin-top:30px;
+}
+.cover{
+ width:100%;aspect-ratio:1;
+ border-radius:15px;background:linear-gradient(135deg,#292929,#080808);
+ display:flex;align-items:center;justify-content:center;
+ font-size:65px;
+}
+h2{text-align:center;font-size:20px;margin-bottom:5px}
+#artist{text-align:center;color:#888;font-size:13px}
+input[type=range]{width:100%;accent-color:white}
+.times{display:flex;justify-content:space-between;color:#888;font-size:11px}
+.controls{display:flex;justify-content:center;align-items:center;gap:28px;margin:20px 0}
+button{
+ background:none;color:white;border:0;font-size:25px;cursor:pointer;
+}
+#play{background:white;color:black;border-radius:50%;width:58px;height:58px;font-size:23px}
+.playlist{margin-top:25px}
+.track{
+ padding:15px;background:#151515;border-radius:12px;
+ margin-top:9px;display:flex;justify-content:space-between;
+ cursor:pointer;color:#ddd;
+}
+.track.active{border:1px solid #777;color:white}
+small{color:#888}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>AYUSHMAN</h1>
+<div class="sub">M U S I C</div>
+
+<div class="player">
+ <div class="cover">♫</div>
+ <h2 id="title">Select a Song</h2>
+ <div id="artist">AYUSHMAN MUSIC</div>
+
+ <audio id="audio"></audio>
+
+ <input type="range" id="progress" value="0" min="0" max="100">
+ <div class="times">
+  <span id="current">0:00</span>
+  <span id="duration">0:00</span>
+ </div>
+
+ <div class="controls">
+  <button onclick="previous()">⏮</button>
+  <button id="play" onclick="togglePlay()">▶</button>
+  <button onclick="next()">⏭</button>
+ </div>
+
+ <small>VOLUME</small>
+ <input type="range" id="volume" min="0" max="1" step="0.01" value="0.8">
+</div>
+
+<div class="playlist">
+ <h3>MY PLAYLIST</h3>
+ <div id="songs"></div>
+</div>
+</div>
+
+<script>
+const tracks = [
+ {title:"Song 1",artist:"Your Music",src:"music/song1.mp3"},
+ {title:"Song 2",artist:"Your Music",src:"music/song2.mp3"},
+ {title:"Song 3",artist:"Your Music",src:"music/song3.mp3"}
+];
+
+const audio=document.getElementById("audio");
+const playBtn=document.getElementById("play");
+const progress=document.getElementById("progress");
+let currentIndex=0;
+
+function loadSong(index){
+ currentIndex=index;
+ const song=tracks[index];
+ audio.src=song.src;
+ document.getElementById("title").textContent=song.title;
+ document.getElementById("artist").textContent=song.artist;
+ document.querySelectorAll(".track").forEach((el,i)=>{
+  el.classList.toggle("active",i===index);
+ });
+}
+
+function togglePlay(){
+ if(audio.paused){
+  audio.play().then(()=>playBtn.textContent="Ⅱ")
+  .catch(()=>alert("Song file upload nahi hui hai."));
+ }else{
+  audio.pause();
+  playBtn.textContent="▶";
+ }
+}
+
+function next(){
+ loadSong((currentIndex+1)%tracks.length);
+ audio.play().then(()=>playBtn.textContent="Ⅱ").catch(()=>{});
+}
+
+function previous(){
+ loadSong((currentIndex-1+tracks.length)%tracks.length);
+ audio.play().then(()=>playBtn.textContent="Ⅱ").catch(()=>{});
+}
+
+function formatTime(seconds){
+ if(!Number.isFinite(seconds))return "0:00";
+ const m=Math.floor(seconds/60);
+ const s=Math.floor(seconds%60).toString().padStart(2,"0");
+ return `${m}:${s}`;
+}
+
+audio.addEventListener("timeupdate",()=>{
+ if(audio.duration){
+  progress.value=(audio.currentTime/audio.duration)*100;
+ }
+ document.getElementById("current").textContent=formatTime(audio.currentTime);
+ document.getElementById("duration").textContent=formatTime(audio.duration);
+});
+
+progress.addEventListener("input",()=>{
+ if(audio.duration)audio.currentTime=(progress.value/100)*audio.duration;
+});
+
+document.getElementById("volume").addEventListener("input",e=>{
+ audio.volume=e.target.value;
+});
+
+audio.addEventListener("ended",next);
+audio.addEventListener("play",()=>playBtn.textContent="Ⅱ");
+audio.addEventListener("pause",()=>playBtn.textContent="▶");
+
+tracks.forEach((song,index)=>{
+ const div=document.createElement("div");
+ div.className="track";
+ div.innerHTML=`<span>${song.title}</span><small>PLAY ▶</small>`;
+ div.onclick=()=>{
+  loadSong(index);
+  audio.play().then(()=>playBtn.textContent="Ⅱ").catch(()=>{});
+ };
+ document.getElementById("songs").appendChild(div);
+});
+
+audio.volume=0.8;
+loadSong(0);
+</script>
+</body>
+</html>
